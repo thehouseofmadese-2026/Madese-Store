@@ -88,5 +88,10 @@
     "id": "gearshift-phone-stand",
     "name": "Gearshift Phone Stand",
     "price": 200
+  },
+  {
+    "id": "event-horizon-incense-holder",
+    "name": "Event Horizon Incense Holder",
+    "price": 199
   }
 ]
