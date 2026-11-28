@@ -98,5 +98,10 @@
     "id": "mudra-hand-incense-holder",
     "name": "Mudra Hand Incense Holder",
     "price": 199
+  },
+  {
+    "id": "spellcast-wizard-incense-holder",
+    "name": "Spellcast Wizard Incense Holder",
+    "price": 349
   }
 ]
