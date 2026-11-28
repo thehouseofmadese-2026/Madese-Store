@@ -93,5 +93,10 @@
     "id": "event-horizon-incense-holder",
     "name": "Event Horizon Incense Holder",
     "price": 199
+  },
+  {
+    "id": "mudra-hand-incense-holder",
+    "name": "Mudra Hand Incense Holder",
+    "price": 199
   }
 ]
