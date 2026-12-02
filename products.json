@@ -103,5 +103,10 @@
     "id": "spellcast-wizard-incense-holder",
     "name": "Spellcast Wizard Incense Holder",
     "price": 349
+  },
+  {
+    "id": "shore-clock",
+    "name": "Shore Clock",
+    "price": 499
   }
 ]
