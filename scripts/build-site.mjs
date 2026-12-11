@@ -55,7 +55,7 @@ const orgLd = [{
   url: SITE_URL + "/",
   logo: SITE_URL + "/favicon-256.png",
   description: B.tagline || "3D-printed decor and collectibles, designed and made in Ichalkaranji, India.",
-  address: { "@type": "PostalAddress", addressLocality: "Ichalkaranji", addressRegion: "Maharashtra", addressCountry: "IN" },
+  address: { "@type": "PostalAddress", streetAddress: (B.address || {}).street || undefined, addressLocality: (B.address || {}).city || "Ichalkaranji", addressRegion: (B.address || {}).region || "Maharashtra", postalCode: (B.address || {}).postalCode || undefined, addressCountry: "IN" },
   sameAs: ["https://www.instagram.com/house_of_madese/"],
   areaServed: "IN",
   contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", telephone: B.whatsapp ? "+" + B.whatsapp : undefined, email: B.email || undefined, areaServed: "IN", availableLanguage: ["en", "hi"] }]
@@ -153,6 +153,12 @@ for (const p of products) {
 /* ── 4b. policy pages with their own addresses (Google Merchant Center needs a return-policy URL) ── */
 const POLICY_PAGES = [["returns", "Returns & Replacement"], ["shipping", "Shipping & Delivery"], ["faq", "Frequently Asked Questions"], ["privacy", "Privacy Policy"], ["terms", "Terms of Service"]];
 const policyUrls = [];
+// Who runs the shop and how to reach us, shown on every policy page (Merchant Center checks for this).
+const A = B.address || {};
+const fullAddress = [A.street, A.city, [A.region, A.postalCode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+const contactBlock = `<h2>CONTACT US</h2><p>${esc(BRAND)}${fullAddress ? ", " + esc(fullAddress) + ", India" : ", Ichalkaranji, Maharashtra, India"}.<br>` +
+  (B.email ? `Email: <a href="mailto:${esc(B.email)}">${esc(B.email)}</a><br>` : "") +
+  (B.whatsapp ? `WhatsApp: <a href="https://wa.me/${esc(B.whatsapp)}">+${esc(B.whatsapp)}</a>` : "") + `</p>`;
 function policyHtml(key, title, body) {
   const url = `${SITE_URL}/${key}`;
   const blocks = String(body).split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
@@ -174,6 +180,7 @@ function policyHtml(key, title, body) {
 <a class="brand" href="/">${BRAND}</a>
 <h1>${esc(title)}</h1>
 ${blocks}
+${contactBlock}
 <nav>${POLICY_PAGES.map(([k, t]) => `<a href="/${k}">${esc(t)}</a>`).join("")}<a href="/">Back to the shop</a></nav>
 </main></body></html>`;
 }
@@ -205,7 +212,7 @@ const llms = [
   ``,
   `## About and policies`,
   `- Home page: ${SITE_URL}/`,
-  `- Based in Ichalkaranji, Maharashtra, India. GST and Udyam registered MSME.`,
+  `- Based in ${fullAddress ? fullAddress + ", India" : "Ichalkaranji, Maharashtra, India"}. GST and Udyam registered MSME.`,
   `- Dispatch: in-stock items within 48 working hours; made-to-order items in 3-6 working days. Delivery 3-7 working days after dispatch.`,
   `- Damaged or defective items: contact within 7 days of delivery for a free replacement or refund.`,
   `- Contact: WhatsApp +${B.whatsapp || ""}, email ${B.email || ""}`,
