@@ -793,17 +793,12 @@ section{padding:64px 0}
   <div id="adminLogin" class="hidden">
     <div class="login-box">
       <h2>Owner Login</h2>
-      <div id="loginLocal" class="hidden">
-        <div class="field"><label>Admin password</label><input type="password" id="adminPass" autocomplete="current-password" placeholder="Password"></div>
-        <button class="btn btn-solid" style="width:100%;justify-content:center" onclick="tryLocalLogin()">Log in</button>
-      </div>
       <div id="loginSupa" class="">
         <div class="field"><label>Email</label><input type="email" id="supaEmail" placeholder="you@email.com"></div>
         <div class="field"><label>Password</label><input type="password" id="supaPass" autocomplete="current-password" placeholder="Password"></div>
         <button class="btn btn-solid" style="width:100%;justify-content:center" onclick="trySupaLogin()">Log in</button>
       </div>
-      <div class="note" id="loginNote">Log in with your owner account email and password. If that isn't working, use <b>Switch login method</b> below.</div>
-      <button class="btn btn-small" style="margin-top:10px;width:100%;justify-content:center" onclick="toggleLoginMode()">Switch login method</button>
+      <div class="note" id="loginNote">Log in with your owner account email and password.</div>
       <button class="btn btn-small" style="margin-top:10px" onclick="closeAdmin()">← Back to store</button>
     </div>
   </div>
@@ -898,8 +893,7 @@ section{padding:64px 0}
     <div class="field"><label>Email</label><input id="st_email" value="thehouseofmadese@gmail.com"></div>
     <div class="field"><label>GSTIN (optional — shows in footer once filled)</label><input id="st_gstin" value="" placeholder="22AAAAA0000A1Z5"></div></div>
   <div class="admin-card"><h3>Admin security</h3>
-    <div class="field"><label>Admin password (used only until Supabase login is connected)</label><input id="st_pass" value="madese123"></div>
-    <div class="field"><label>Supabase Project URL (for reading orders)</label><input id="st_surl" value="https://jalxigzrxqjnmecizfrf.supabase.co" placeholder="https://xxxx.supabase.co"></div>
+        <div class="field"><label>Supabase Project URL (for reading orders)</label><input id="st_surl" value="https://jalxigzrxqjnmecizfrf.supabase.co" placeholder="https://xxxx.supabase.co"></div>
     <div class="field"><label>Supabase anon public key (for reading orders)</label><input id="st_skey" value="" placeholder="eyJ..."></div>
     <div class="note">Fill these two after the Supabase setup in the Orders tab. Once published, admin login switches to your Supabase email + password.</div></div>
   <button class="btn btn-solid btn-small" onclick="saveSettings()">Save settings</button></div>
@@ -1681,7 +1675,6 @@ section{padding:64px 0}
   "percent": 20
  },
  "razorpayKey": "rzp_test_PASTE_YOUR_KEY_HERE",
- "adminPassword": "madese123",
  "supabaseUrl": "https://jalxigzrxqjnmecizfrf.supabase.co",
  "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImphbHhpZ3pyeHFqbm1lY2l6ZnJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU5NDg4NTEsImV4cCI6MjEwMTUyNDg1MX0.isTe_eXr43G_uXfWtkPzInK-VmvprE96AuFdgKVSP28",
  "cartName": "Your Cart"
@@ -2410,30 +2403,30 @@ function openAdmin(){ $("adminPanel").classList.remove("hidden");
   window.scrollTo(0,0);
   if(isAdmin){ $("adminLogin").classList.add("hidden"); $("adminMain").classList.remove("hidden"); showTab("products"); return; }
   $("adminLogin").classList.remove("hidden"); $("adminMain").classList.add("hidden");
-  if(supaConfigured()){ $("loginLocal").classList.add("hidden"); $("loginSupa").classList.remove("hidden");
-    $("loginNote").innerHTML = "Log in with your owner account email and password. If that isn't working, use <b>Switch login method</b> below."; }
-  else { $("loginLocal").classList.remove("hidden"); $("loginSupa").classList.add("hidden");
-    $("loginNote").innerHTML = SITE.adminPassword === "madese123"
-      ? "You're still using the factory-default password — change it in Settings right after logging in."
-      : "This password keeps casual visitors out of the editor. Real protection is that only YOUR hosting account can publish changes."; }
-}
-function toggleLoginMode(){
-  const localHidden = $("loginLocal").classList.contains("hidden");
-  $("loginLocal").classList.toggle("hidden", !localHidden);
-  $("loginSupa").classList.toggle("hidden", localHidden);
-  $("loginNote").innerHTML = localHidden
-    ? "Password login."
-    : "Owner email login — use the account you set up as owner.";
+  // Admin login is the owner's Supabase account only. There is no password in the page code any more:
+  // anything shipped in index.html can be read by every visitor.
+  $("loginSupa").classList.toggle("hidden", !supaConfigured());
+  $("loginNote").innerHTML = supaConfigured()
+    ? "Log in with your owner account email and password."
+    : "Admin login needs Supabase. Add the Supabase URL and anon key to SITE_DATA in index.html, then log in with your owner account.";
 }
 function closeAdmin(){ $("adminPanel").classList.add("hidden"); renderAll(); }
-function tryLocalLogin(){
-  if($("adminPass").value === SITE.adminPassword){ enterAdmin(); }
-  else alert("Wrong password.");
-}
 function trySupaLogin(){
   loadSupabase(ok=>{ if(!ok){ alert("Could not load Supabase — check internet / keys in Settings."); return; }
     supa.auth.signInWithPassword({ email:$("supaEmail").value, password:$("supaPass").value })
-      .then(r=>{ if(r.error) alert("Login failed: "+r.error.message); else enterAdmin(); });
+      .then(r=>{
+        if(r.error){ alert("Login failed: "+r.error.message); return; }
+        // Any shopper can create an account, so a valid login is not enough. Only an account marked
+        // role "owner" in Supabase app_metadata (set in the dashboard, never by the browser) gets in.
+        // The database rules check the same mark, so this is a convenience, not the real lock.
+        const role = r.data && r.data.user && r.data.user.app_metadata && r.data.user.app_metadata.role;
+        if(role !== "owner"){
+          supa.auth.signOut().catch(()=>{});
+          alert("This account is not the store owner account.");
+          return;
+        }
+        enterAdmin();
+      });
   });
 }
 function enterAdmin(){ isAdmin = true; $("adminLogin").classList.add("hidden"); $("adminMain").classList.remove("hidden");
@@ -2703,8 +2696,11 @@ const SETUP_SQL = `create table if not exists orders (
   address text, status text default 'paid'
 );
 alter table orders enable row level security;
-create policy "owner reads orders" on orders for select using (auth.role() = 'authenticated');
-create policy "owner updates orders" on orders for update using (auth.role() = 'authenticated');
+-- Only the account marked {"role":"owner"} in app_metadata may read or change every order.
+-- (Shoppers can create accounts too, so "logged in" alone is never enough.)
+-- Full rules for every table: supabase/security-lockdown.sql in the repo.
+create policy "owner reads orders" on orders for select using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
+create policy "owner updates orders" on orders for update using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
 -- If you already created this table before COD was added, run this too:
 alter table orders add column if not exists payment_method text default 'online';
 -- If you already created this table before the Customize button was added, run this too:
@@ -2786,7 +2782,7 @@ function setOrderStatus(id, status){
 }
 
 /* ── Returns tab ── */
-const CUSTOMER_ACCOUNTS_SQL_NOTE = "Run customer-accounts-migration.sql (provided alongside this file) once in Supabase → SQL Editor before this tab or customer logins will work. It creates the profiles + return_requests tables and fixes a security rule so customers can only ever see their own orders.";
+const CUSTOMER_ACCOUNTS_SQL_NOTE = "Run supabase/security-lockdown.sql (in the store repo) once in Supabase → SQL Editor. It turns on row level security for orders, profiles and return_requests so customers only ever see their own data and only the owner account sees everything.";
 
 function renderReturnsTab(){
   const el = $("tab-returns");
@@ -2847,7 +2843,6 @@ function renderSettingsTab(){
     <div class="field"><label>Email</label><input id="st_email" value="${esc(SITE.brand.email)}"></div>
     <div class="field"><label>GSTIN (optional — shows in footer once filled)</label><input id="st_gstin" value="${esc(SITE.brand.gstin||'')}" placeholder="22AAAAA0000A1Z5"></div></div>
   <div class="admin-card"><h3>Admin security</h3>
-    <div class="field"><label>Admin password (used only until Supabase login is connected)</label><input id="st_pass" value="${esc(SITE.adminPassword)}"></div>
     <div class="field"><label>Supabase Project URL (for reading orders)</label><input id="st_surl" value="${esc(SITE.supabaseUrl)}" placeholder="https://xxxx.supabase.co"></div>
     <div class="field"><label>Supabase anon public key (for reading orders)</label><input id="st_skey" value="${esc(SITE.supabaseAnonKey)}" placeholder="eyJ..."></div>
     <div class="note">Fill these two after the Supabase setup in the Orders tab. Once published, admin login switches to your Supabase email + password.</div></div>
@@ -2892,7 +2887,7 @@ function saveSettings(){
   SITE.brand.email=$("st_email").value.trim();
   SITE.brand.gstin=$("st_gstin").value.trim();
   SITE.coupon = { code: $("st_promo_code").value.trim(), percent: Number($("st_promo_pct").value)||0 };
-  SITE.adminPassword=$("st_pass").value;
+  delete SITE.adminPassword;
   SITE.supabaseUrl=$("st_surl").value.trim();
   SITE.supabaseAnonKey=$("st_skey").value.trim();
   supa=null;
@@ -2913,6 +2908,8 @@ function sanitizePublishedDom(root){
   ).forEach(el=>el.remove());
   // render-owned containers are rebuilt from SITE_DATA on load; baking their images in doubles the page weight
   ["productGrid","collectionGrid"].forEach(id=>{ const el = root.querySelector("#"+id); if(el) el.innerHTML = ""; });
+  // admin tabs are rendered on demand by showTab(); never ship their contents (settings, orders) to visitors
+  ["products","collections","content","orders","returns","settings"].forEach(x=>{ const el = root.querySelector("#tab-"+x); if(el) el.innerHTML = ""; });
   ["heroSlideA","heroSlideB"].forEach(id=>{ const el = root.querySelector("#"+id); if(el){ el.removeAttribute("style"); el.classList.remove("active"); } });
   // scroll-reveal state is runtime-only
   root.classList.remove("js-fx");
@@ -2941,6 +2938,7 @@ async function inlineBuildImages(obj){
 async function publishSite(){
   try{
     const clone = await inlineBuildImages(SITE);
+    delete clone.adminPassword; // old drafts may still carry it
     const json = JSON.stringify(clone, null, 1).replace(/<\//g, "<\\/");
     $("SITE_DATA").textContent = json;
     // reset UI state before serializing
