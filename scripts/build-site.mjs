@@ -56,7 +56,8 @@ const orgLd = [{
   logo: SITE_URL + "/favicon-256.png",
   description: B.tagline || "3D-printed decor and collectibles, designed and made in Ichalkaranji, India.",
   address: { "@type": "PostalAddress", streetAddress: (B.address || {}).street || undefined, addressLocality: (B.address || {}).city || "Ichalkaranji", addressRegion: (B.address || {}).region || "Maharashtra", postalCode: (B.address || {}).postalCode || undefined, addressCountry: "IN" },
-  sameAs: ["https://www.instagram.com/house_of_madese/"],
+  // every web link in the footer's "Reach Us" column (Instagram, Amazon, Flipkart…) tells search engines these are the same shop
+  sameAs: [...new Set(["https://www.instagram.com/house_of_madese/", ...(((SITE.footer || {}).columns || []).find(c => /reach/i.test(c.head || "")) || { links: [] }).links.map(l => l.href).filter(h => /^https?:\/\//.test(h || ""))])],
   areaServed: "IN",
   contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", telephone: B.whatsapp ? "+" + B.whatsapp : undefined, email: B.email || undefined, areaServed: "IN", availableLanguage: ["en", "hi"] }]
 }, {
