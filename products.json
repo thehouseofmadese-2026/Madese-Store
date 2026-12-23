@@ -128,5 +128,10 @@
     "id": "u-turn-glow-table-lamp",
     "name": "U-Turn Glow Table Lamp",
     "price": 1479
+  },
+  {
+    "id": "sixty-pleats-clock",
+    "name": "Sixty Pleats Clock",
+    "price": 599
   }
 ]
