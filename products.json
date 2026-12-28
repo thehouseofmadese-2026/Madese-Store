@@ -133,5 +133,30 @@
     "id": "sixty-pleats-clock",
     "name": "Sixty Pleats Clock",
     "price": 599
+  },
+  {
+    "id": "name-keychain",
+    "name": "Personalised Name Keychain",
+    "price": 129
+  },
+  {
+    "id": "vehicle-number-keychain",
+    "name": "Vehicle Number Keychain",
+    "price": 129
+  },
+  {
+    "id": "jersey-keychain",
+    "name": "Jersey Keychain with Name and Number",
+    "price": 129
+  },
+  {
+    "id": "desk-nameplate",
+    "name": "Personalised Desk Nameplate",
+    "price": 299
+  },
+  {
+    "id": "door-nameplate",
+    "name": "Personalised Door Nameplate",
+    "price": 299
   }
 ]

@@ -140,7 +140,7 @@ function productPage(p) {
     (p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" width="600" height="600">` : "") +
     `<p>${esc(p.desc || "")}</p>` +
     ((p.specs || []).length ? `<ul>${p.specs.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : "") +
-    `<p>Made in India. Ships in 48 hours. Cash on delivery and UPI available.</p></div>\n`;
+    `<p>Made in India. ${p.ask || (p.variants || []).some(v => v.ask) ? "Printed with your name after you order, dispatched in 3-6 working days." : "Ships in 48 hours."} Cash on delivery and UPI available.</p></div>\n`;
   page = page.replace(/<body[^>]*>/, m => m + "\n" + ssr);
   return page;
 }
