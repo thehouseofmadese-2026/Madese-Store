@@ -64,7 +64,7 @@ const orgLd = [{
   name: BRAND,
   url: SITE_URL + "/",
   logo: SITE_URL + "/favicon-256.png",
-  description: B.tagline || "3D-printed decor and collectibles, designed and made in Ichalkaranji, India.",
+  description: B.tagline || "3D-printed decor and collectibles, designed and made in India.",
   address: { "@type": "PostalAddress", streetAddress: (B.address || {}).street || undefined, addressLocality: (B.address || {}).city || "Ichalkaranji", addressRegion: (B.address || {}).region || "Maharashtra", postalCode: (B.address || {}).postalCode || undefined, addressCountry: "IN" },
   // every web link in the footer's "Reach Us" column (Instagram, Amazon, Flipkart…) tells search engines these are the same shop
   sameAs: [...new Set(["https://www.instagram.com/house_of_madese/", ...(((SITE.footer || {}).columns || []).find(c => /reach/i.test(c.head || "")) || { links: [] }).links.map(l => l.href).filter(h => /^https?:\/\//.test(h || ""))])],
@@ -94,7 +94,7 @@ const setTag = (src, re, tag) => { if (!re.test(src)) throw new Error("template 
 function productPage(p) {
   const url = `${SITE_URL}/product/${encodeURIComponent(p.id)}`;
   const title = clip(`${p.name} | ${BRAND}`, 70);
-  const desc = clip(p.desc || `${p.name}. ${(p.specs || []).join(". ")}. Designed and 3D-printed in Ichalkaranji, India.`, 158);
+  const desc = clip(p.desc || `${p.name}. ${(p.specs || []).join(". ")}. Designed and 3D-printed in India.`, 158);
   const images = [p.img, ...(p.gallery || [])].filter(Boolean).map(abs);
   const ogImg = images[0] || SITE_URL + "/og-image.png";
 
@@ -183,7 +183,7 @@ function policyHtml(key, title, body) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | ${BRAND}</title>
-<meta name="description" content="${esc(clip(title + " for " + BRAND + ", 3D-printed decor from Ichalkaranji, India.", 158))}">
+<meta name="description" content="${esc(clip(title + " for " + BRAND + ", 3D-printed decor made in India.", 158))}">
 <link rel="canonical" href="${esc(url)}">
 <link rel="icon" href="/favicon-256.png">
 <style>body{margin:0;background:#FAFAF7;color:#16150F;font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:720px;margin:0 auto;padding:32px 20px 64px}a{color:#B23E15}.brand{font-weight:800;font-size:20px;text-decoration:none;color:#16150F}h1{font-size:34px;line-height:1.15;margin:28px 0 16px}h2{font-size:15px;letter-spacing:.06em;margin:28px 0 6px}p{margin:0 0 12px}nav{margin-top:40px;padding-top:16px;border-top:2px solid #16150F;font-size:15px}nav a{margin-right:16px}</style>
@@ -218,7 +218,7 @@ const nice = c => String(c || "").replace(/\s+/g, " ").trim();
 const llms = [
   `# ${BRAND}`,
   ``,
-  `> ${nice(B.tagline) || "3D-printed decor and collectibles designed and made in Ichalkaranji, Maharashtra, India."} Every piece is designed by us and printed on our own machines. Ships across India; cash on delivery and UPI/cards (Razorpay) are available.`,
+  `> ${nice(B.tagline) || "3D-printed decor and collectibles designed and made in India."} Every piece is designed by us and printed on our own machines. Ships across India; cash on delivery and UPI/cards (Razorpay) are available.`,
   ``,
   `## Products`,
   ...products.map(p => `- [${p.name}](${SITE_URL}/product/${encodeURIComponent(p.id)}): Rs ${p.price}. ${clip(p.desc, 160)}`),
