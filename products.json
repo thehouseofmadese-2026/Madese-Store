@@ -158,5 +158,10 @@
     "id": "door-nameplate",
     "name": "Personalised Door Nameplate",
     "price": 299
+  },
+  {
+    "id": "himalaya-peak-table-lamp",
+    "name": "Himalaya Peak Table Lamp",
+    "price": 1169
   }
 ]
