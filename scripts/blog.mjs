@@ -84,9 +84,9 @@ ${body}
       body: `<main><article><p class="meta"><a href="/blog">Blog</a> &middot; <time datetime="${p.date}">${day(p.date)}</time></p><h1>${esc(p.title)}</h1>
 ${p.image ? `<img class="cover" src="${esc(img)}" alt="${esc(p.imageAlt || p.title)}">` : ""}
 ${render(p)}</article>
-<div class="end"><p>Everything we sell is printed in Ichalkaranji. See new pieces first on <a href="https://www.instagram.com/house_of_madese/">Instagram</a>, or <a href="/">visit the shop</a>.</p>${more.length ? `<p>Read next: ${more.map(q => `<a href="/blog/${q.slug}">${esc(q.title)}</a>`).join(" &middot; ")}</p>` : ""}</div></main>` }));
+<div class="end"><p>Everything we sell is printed in our own workshop. See new pieces first on <a href="https://www.instagram.com/house_of_madese/">Instagram</a>, or <a href="/">visit the shop</a>.</p>${more.length ? `<p>Read next: ${more.map(q => `<a href="/blog/${q.slug}">${esc(q.title)}</a>`).join(" &middot; ")}</p>` : ""}</div></main>` }));
   }
-  if (posts.length) write("blog", page({ title: "Blog", desc: "Gift ideas, design stories and honest 3D printing tests from the House of Madese workshop in Ichalkaranji.", url: siteUrl + "/blog", image: siteUrl + "/og-image.png", type: "website",
+  if (posts.length) write("blog", page({ title: "Blog", desc: "Gift ideas, design stories and honest 3D printing tests from the House of Madese workshop.", url: siteUrl + "/blog", image: siteUrl + "/og-image.png", type: "website",
     ld: { "@context": "https://schema.org", "@type": "Blog", name: brand + " blog", url: siteUrl + "/blog", publisher: org },
     body: `<main class="wide"><h1>From the workshop</h1><p>Gift ideas, the stories behind our designs, and what we learn from printing all day.</p><div class="posts">${posts.map(p => `<a class="post" href="/blog/${p.slug}"><img src="${esc(cover(p))}" alt="" loading="lazy"><div><small>${day(p.date)}</small><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p></div></a>`).join("")}</div></main>` }));
 }

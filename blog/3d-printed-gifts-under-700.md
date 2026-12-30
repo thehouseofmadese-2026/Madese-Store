@@ -1,6 +1,6 @@
 ---
 title: 8 gifts under Rs 700 for people you love, on a rock in space
-description: Eight 3D printed gifts from our workshop in Ichalkaranji, five of them printed with the owner's own name or number. All under Rs 700.
+description: Eight 3D printed gifts from our own workshop, five of them printed with the owner's own name or number. All under Rs 700.
 date: 2026-12-30
 draft: false
 image: product:hearty-hug-planter
@@ -11,7 +11,7 @@ imageAlt: Hearty Hug planter with a small plant
 
 The universe is about 13.8 billion years old. For nearly all of that time there were no birthdays. Then, very recently, on one wet rock, some apes invented cake, friendship and the phrase "you shouldn't have". Now it's Thursday, the party is on Saturday, and you are about to buy another mug.
 
-Please don't. They have mugs. Here are eight other things, all printed by us in Ichalkaranji, a place the universe also took 13.8 billion years to get round to.
+Please don't. They have mugs. Here are eight other things, all printed in our own workshop, which the universe also took 13.8 billion years to get round to.
 
 ## For the friend who lives at their desk
 
