@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSyn
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readPosts, buildBlog } from "./blog.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "dist");
@@ -44,6 +45,15 @@ const dataMatch = /<script type="application\/json" id="SITE_DATA">([\s\S]*?)<\/
 if (!dataMatch) throw new Error("SITE_DATA block not found in index.html");
 const SITE = JSON.parse(dataMatch[1]);
 const products = (SITE.products || []).filter(p => p && p.id && p.name);
+
+/* ── 2a. blog: posts live in blog/*.md. The menu and footer links appear once a post is published. ── */
+const posts = readPosts(ROOT);
+if (posts.length) {
+  const link = { label: "Blog", href: "/blog" };
+  const lists = [SITE.nav, ((SITE.footer || {}).columns || [])[0] && SITE.footer.columns[0].links].filter(Array.isArray);
+  for (const l of lists) if (!l.some(x => x.href === "/blog")) l.push(link); // an admin publish may already have saved it
+  html = html.replace(dataMatch[1], () => "\n" + JSON.stringify(SITE, null, 1).replace(/<\//g, "<\\/") + "\n");
+}
 
 /* ── 2b. shop-level structured data (who we are, how to reach us) on every page ── */
 const B = SITE.brand || {};
@@ -193,9 +203,11 @@ for (const [key, title] of POLICY_PAGES) {
   policyUrls.push(`${SITE_URL}/${key}`);
 }
 
+buildBlog({ root: ROOT, out: OUT, posts, products, siteUrl: SITE_URL, brand: BRAND, esc, abs });
+
 /* ── 5. sitemap ── */
 const day = new Date().toISOString().slice(0, 10);
-const urls = [{ loc: SITE_URL + "/", pri: "1.0" }, ...products.map(p => ({ loc: `${SITE_URL}/product/${encodeURIComponent(p.id)}`, pri: "0.8" })), ...policyUrls.map(loc => ({ loc, pri: "0.3" }))];
+const urls = [{ loc: SITE_URL + "/", pri: "1.0" }, ...products.map(p => ({ loc: `${SITE_URL}/product/${encodeURIComponent(p.id)}`, pri: "0.8" })), ...(posts.length ? [{ loc: SITE_URL + "/blog", pri: "0.6" }] : []), ...posts.map(p => ({ loc: `${SITE_URL}/blog/${p.slug}`, pri: "0.6" })), ...policyUrls.map(loc => ({ loc, pri: "0.3" }))];
 writeFileSync(join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${u.pri}</priority>\n  </url>`).join("\n") +
@@ -211,6 +223,7 @@ const llms = [
   `## Products`,
   ...products.map(p => `- [${p.name}](${SITE_URL}/product/${encodeURIComponent(p.id)}): Rs ${p.price}. ${clip(p.desc, 160)}`),
   ``,
+  ...(posts.length ? [`## Blog`, ...posts.map(p => `- [${p.title}](${SITE_URL}/blog/${p.slug}): ${p.description}`), ``] : []),
   `## About and policies`,
   `- Home page: ${SITE_URL}/`,
   `- Based in ${fullAddress ? fullAddress + ", India" : "Ichalkaranji, Maharashtra, India"}. GST and Udyam registered MSME.`,
